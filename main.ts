@@ -29,6 +29,7 @@ interface CustomPrompt {
 
 interface GeminiChatbotSettings {
 	apiKey: string;
+	modelName: string;
 	floatingPosition: { x: number; y: number };
 	isDocked: boolean;
 	chatSessions: ChatSession[];
@@ -43,6 +44,7 @@ interface GeminiChatbotSettings {
 // Default plugin settings
 const DEFAULT_SETTINGS: GeminiChatbotSettings = {
 	apiKey: "",
+	modelName: "gemini-2.5-flash",
 	floatingPosition: { x: 20, y: 20 },
 	isDocked: false,
 	chatSessions: [],
@@ -191,7 +193,7 @@ export default class GeminiChatbotPlugin extends Plugin {
 		try {
 			if (this.settings.apiKey) {
 				const decryptedKey = this.decryptApiKey(this.settings.apiKey);
-				this.geminiService = new GeminiService(decryptedKey);
+				this.geminiService = new GeminiService(decryptedKey, this.settings.modelName);
 
 				// Initialize RAG service if enabled
 				if (this.settings.ragEnabled) {
@@ -471,7 +473,7 @@ export default class GeminiChatbotPlugin extends Plugin {
 			// Use RAG if enabled and available
 			let response: string;
 			if (this.ragMode && this.ragService && this.ragService.getFileSearchStoreName()) {
-				const ragResult = await this.ragService.queryWithRAG(contextMessage || finalMessage);
+				const ragResult = await this.ragService.queryWithRAG(contextMessage || finalMessage, this.settings.modelName);
 				response = ragResult.text;
 
 				// Add citation info if available
@@ -2710,6 +2712,20 @@ class GeminiChatbotSettingTab extends PluginSettingTab {
 					text.inputEl.type =
 						text.inputEl.type === "password" ? "text" : "password";
 				});
+			});
+
+		new Setting(containerEl)
+			.setName("Gemini Model")
+			.setDesc("The Gemini model to use (e.g., gemini-2.0-flash-exp, gemini-1.5-pro)")
+			.addText((text) => {
+				text
+					.setPlaceholder("gemini-2.0-flash-exp")
+					.setValue(this.plugin.settings.modelName)
+					.onChange(async (value) => {
+						this.plugin.settings.modelName = value;
+						await this.plugin.saveSettings();
+						this.plugin.initializeGeminiService();
+					});
 			});
 
 		// Custom Prompts Section

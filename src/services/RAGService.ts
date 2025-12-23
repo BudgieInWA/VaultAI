@@ -327,7 +327,7 @@ export class RAGService {
      */
     async queryWithRAG(
         query: string,
-        model: string = "gemini-2.5-flash",
+        model: string,
         metadataFilter?: string
     ): Promise<{ text: string; citations?: any }> {
         try {

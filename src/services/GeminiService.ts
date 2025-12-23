@@ -6,10 +6,10 @@ export class GeminiService {
     private genAI: GoogleGenerativeAI;
     private apiKey: string;
 
-    constructor(apiKey: string) {
+    constructor(apiKey: string, modelName: string) {
         this.apiKey = apiKey;
         this.genAI = new GoogleGenerativeAI(apiKey);
-        this.model = this.genAI.getGenerativeModel({ model: "gemini-2.0-flash-exp"});
+        this.model = this.genAI.getGenerativeModel({ model: modelName });
         this.startChat();
     }
 
